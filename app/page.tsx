@@ -1,126 +1,130 @@
-import { getProfile, getProjects } from "@/lib/api";
+import { getProfile, getProjects, getResumeUrl, getServices, getTestimonials } from "@/lib/api";
+import { splitList, waLink } from "@/lib/theme";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import About from "@/components/About";
+import ServiceTimeline from "@/components/ServiceTimeline";
+import Signpost from "@/components/Signpost";
+import ScrollToHash from "@/components/ScrollToHash";
+import ProblemApproach from "@/components/ProblemApproach";
+import Testimonials from "@/components/Testimonials";
 import ProjectGrid from "@/components/ProjectGrid";
-import StatusBar from "@/components/StatusBar";
-import { Mail, MessageCircle, Github, Linkedin, Download } from "lucide-react";
+import Footer from "@/components/Footer";
+import FloatingContact from "@/components/FloatingContact";
+import Experience from "@/components/Experience";
+import Faq from "@/components/Faq";
+import ScrollingText from "@/components/ScrollingText";
+import { localize } from "@/lib/i18n";
+import { getDict } from "@/lib/lang";
 
 export default async function HomePage() {
-  const [profile, projects] = await Promise.all([getProfile(), getProjects()]);
+  const [{ lang, t }, rawProfile, rawProjects, rawServices, rawTestimonials] = await Promise.all([
+    getDict(),
+    getProfile(),
+    getProjects(),
+    getServices(),
+    getTestimonials(),
+  ]);
+  const profile = rawProfile && localize(rawProfile, lang);
+  const projects = rawProjects.map((p) => localize(p, lang));
+  const services = rawServices.map((s) => localize(s, lang));
+  const testimonials = rawTestimonials.map((x) => localize(x, lang));
 
   if (!profile) {
     return (
-      <main className="flex min-h-screen items-center justify-center px-6 text-center font-mono text-sm text-muted">
-        Gagal memuat konten. Pastikan NEXT_PUBLIC_API_URL menunjuk ke
-        admin-panel yang sedang jalan, dan profile sudah diisi lewat /admin di
-        sana.
+      <main className="flex min-h-screen items-center justify-center px-6 text-center text-sm text-muted">
+        {t.loadError}
       </main>
     );
   }
 
+  const techStack = [...new Set(projects.flatMap((p) => splitList(p.techStack)))];
+  const headlines = (profile.headline ?? "").split("\n").map((h) => h.trim()).filter(Boolean);
+  const contactHref = waLink(profile.whatsapp, t.waMessage(profile.name)) ?? `mailto:${profile.email}`;
+
   return (
     <>
-      <Navbar name={profile.name} />
+      <Navbar name={profile.name} resumeUrl={getResumeUrl(profile)} />
+      <ScrollToHash />
       <main>
         <Hero
-          name={profile.name}
-          role={profile.role}
-          tagline={profile.tagline}
-          location={profile.location}
+          key={lang}
+          headlines={headlines.length ? headlines : [profile.role]}
+          subtitle={profile.tagline}
         />
 
-        <section id="projects" className="mx-auto max-w-5xl px-6 py-20">
-          <div className="mb-8 flex items-baseline gap-3">
-            <span className="font-mono text-sm text-muted">02</span>
-            <h2 className="font-display text-2xl font-semibold text-ink">
-              Projects
-            </h2>
-          </div>
-          <ProjectGrid projects={projects} />
+        <section id="about" className="sheet bg-paper text-night">
+          <About name={profile.name} role={profile.role} about={profile.about} />
         </section>
 
-        <section
-          id="about"
-          className="border-t border-white/10 bg-white/[0.03] backdrop-blur-xl"
-        >
-          <div className="mx-auto max-w-5xl px-6 py-20">
-            <div className="mb-6 flex items-baseline gap-3">
-              <span className="font-mono text-sm text-muted">03</span>
-              <h2 className="font-display text-2xl font-semibold text-ink">
-                About
+        <Signpost
+          before={t.signpost.before}
+          highlight={t.signpost.highlight}
+          after={t.signpost.after}
+        />
+
+        <section className="sheet relative z-10 -mt-[60vh] border-t border-white/10 bg-[#1C1D21]">
+          <ProblemApproach
+            title={t.approach.title}
+            image="/approach-tablet.webp"
+            items={t.approach.items}
+          />
+        </section>
+
+        {services.length > 0 && (
+          <section id="services" className="sheet relative z-10 bg-night">
+            <div className="mx-auto max-w-6xl px-6 pb-28 pt-28 lg:px-12">
+              <h2 className="font-display text-[clamp(2rem,3.4vw,3.1rem)] font-medium leading-tight tracking-tight">
+                {t.services.title}
               </h2>
+              <p className="mt-3 text-white/70">{t.services.subtitle}</p>
+              <div className="mt-16">
+                <ServiceTimeline services={services} contactHref={contactHref} />
+              </div>
             </div>
-            <p className="max-w-2xl text-base leading-relaxed text-ink/80">
-              {profile.about}
-            </p>
+          </section>
+        )}
+
+        {testimonials.length > 0 && (
+          <section id="testimonials" className="sheet bg-cream text-night">
+            <div className="mx-auto max-w-6xl px-6 py-28 lg:px-12">
+              <h2 className="text-center font-display text-[clamp(2rem,3.4vw,3.1rem)] font-medium tracking-tight">
+                {t.testimonials.title}
+              </h2>
+              <div className="mt-14">
+                <Testimonials testimonials={testimonials} />
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Work — dark sheet, staggered two-column case studies */}
+        <section id="work" className="sheet bg-night">
+          <div className="mx-auto max-w-6xl px-6 pb-24 pt-28 lg:px-12">
+            <span className="pill border-white/25 text-white">{t.work.pill}</span>
+            <h2 className="mt-6 max-w-3xl font-display text-[clamp(2rem,3.4vw,3.1rem)] font-medium leading-[1.1] tracking-tight">
+              {t.work.title} <span className="text-lav">{t.work.titleAccent}</span>
+            </h2>
+            <div className="mt-16">
+              <ProjectGrid projects={projects} />
+            </div>
           </div>
         </section>
 
-        <section id="contact" className="mx-auto max-w-5xl px-6 py-20">
-          <div className="mb-6 flex items-baseline gap-3">
-            <span className="font-mono text-sm text-muted">04</span>
-            <h2 className="font-display text-2xl font-semibold text-ink">
-              Contact
-            </h2>
-          </div>
-          <div className="flex flex-wrap gap-4">
-            <a
-              href={`mailto:${profile.email}`}
-              className="flex items-center gap-2 rounded-full bg-func px-5 py-2.5 font-mono text-sm font-medium text-white shadow-[0_4px_20px_rgba(10,132,255,0.45)] transition-transform hover:-translate-y-0.5"
-            >
-              <Mail className="h-4 w-4" />
-              {profile.email}
-            </a>
-            {profile.whatsapp && profile.whatsapp.replace(/\D/g, "").length >= 8 && (
-              <a
-                href={`https://wa.me/${profile.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
-                  `Halo ${profile.name}, saya tertarik diskusi soal project.`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 font-mono text-sm font-medium text-white shadow-[0_4px_20px_rgba(37,211,102,0.45)] transition-transform hover:-translate-y-0.5"
-              >
-                <MessageCircle className="h-4 w-4" />
-                whatsapp
-              </a>
-            )}
-            {profile.githubUrl && (
-              <a
-                href={profile.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 font-mono text-sm text-ink backdrop-blur-xl transition-colors hover:border-white/25 hover:bg-white/10"
-              >
-                <Github className="h-4 w-4" />
-                github
-              </a>
-            )}
-            {profile.linkedinUrl && (
-              <a
-                href={profile.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 font-mono text-sm text-ink backdrop-blur-xl transition-colors hover:border-white/25 hover:bg-white/10"
-              >
-                <Linkedin className="h-4 w-4" />
-                linkedin
-              </a>
-            )}
-            {profile.cvUrl && (
-              <a
-                href={profile.cvUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 font-mono text-sm text-ink backdrop-blur-xl transition-colors hover:border-white/25 hover:bg-white/10"
-              >
-                <Download className="h-4 w-4" />
-                download cv
-              </a>
-            )}
-          </div>
+        <section className="sheet border-t border-white/10 bg-[#1C1D21]">
+          <Experience image="/faiz.webp" contactHref={contactHref} />
+        </section>
+
+        <section id="faq" className="sheet bg-paper text-night">
+          <Faq />
+        </section>
+
+        <section className="sheet bg-night">
+          <ScrollingText />
         </section>
       </main>
-      <StatusBar email={profile.email} />
+      <Footer profile={profile} projects={projects} />
+      <FloatingContact href={contactHref} label={t.contact} />
     </>
   );
 }

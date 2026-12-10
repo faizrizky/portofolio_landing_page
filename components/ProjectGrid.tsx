@@ -1,27 +1,19 @@
 import ProjectCard from "./ProjectCard";
+import type { Project } from "@/lib/api";
+import { getDict } from "@/lib/lang";
 
-type Project = {
-  id: string;
-  slug: string;
-  title: string;
-  summary: string;
-  techStack: string;
-  category: string;
-  coverImage: string | null;
-  featured: boolean;
-};
-
-export default function ProjectGrid({ projects }: { projects: Project[] }) {
+export default async function ProjectGrid({ projects }: { projects: Project[] }) {
+  const { t } = await getDict();
   if (projects.length === 0) {
     return (
-      <div className="glass rounded-2xl border-dashed p-10 text-center font-mono text-sm text-muted">
-        Belum ada project yang dipublikasikan. Tambahkan lewat admin panel.
+      <div className="rounded-[2rem] border border-dashed border-white/20 p-10 text-center text-sm text-muted">
+        {t.work.empty}
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-2">
       {projects.map((project, index) => (
         <ProjectCard key={project.id} project={project} index={index} />
       ))}

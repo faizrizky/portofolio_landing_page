@@ -8,33 +8,57 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Base canvas — mostly hidden behind the wallpaper mesh in globals.css
-        bg: "#ffffff",
-        ink: "#000000",
-        muted: "#2d2e33",
-        border: "rgba(255,255,255,0.14)",
-
-        // Remapped to real macOS system colors. Names kept the same as
-        // before (func/keyword/string/warn) so category badges, links,
-        // and status dots don't need any logic changes — only the hex
-        // values changed.
-        func: "#0A84FF", // macOS blue   — web category, links, primary CTA
-        keyword: "#BF5AF2", // macOS purple — mobile category, role labels
-        string: "#30D158", // macOS green  — api category, status dot
-        warn: "#FF9F0A", // macOS orange — tool category, featured star
+        // Dark / light section palette (inspired by rhdigital.co.uk)
+        night: "#151618",
+        cream: "#F4F2EB",
+        paper: "#FBFBFB",
+        ink: "#FFFFFF",
+        muted: "#9A9BA1",
+        accent: "#40EB98", // primary CTA green
+        lav: "#C7BEF8",
+        indigo: "#4B43BB",
+        sun: "#F9DC54",
+        peach: "#E79D8D",
+        sky: "#65CBF1",
+        // legacy names still used by lightbox / markdown
+        bg: "#151618",
+        func: "#40EB98",
       },
       fontFamily: {
-        display: ["var(--font-manrope)", "sans-serif"],
-        body: ["var(--font-inter)", "sans-serif"],
+        display: ["var(--font-jakarta)", "sans-serif"],
+        body: ["var(--font-jakarta)", "sans-serif"],
         mono: ["var(--font-jbmono)", "monospace"],
       },
       borderRadius: {
-        "3xl": "1.5rem",
         "4xl": "2rem",
+        section: "4vw",
       },
-      boxShadow: {
-        glass:
-          "0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08)",
+      keyframes: {
+        marquee: {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(-50%)" },
+        },
+        "spin-slow": { to: { transform: "rotate(360deg)" } },
+        "badge-scroll": {
+          from: { transform: "translateX(-100%)" },
+          to: { transform: "translateX(100vw)" },
+        },
+        "st-left": { from: { transform: "translateX(0)" }, to: { transform: "translateX(-100%)" } },
+        "st-right": { from: { transform: "translateX(-100%)" }, to: { transform: "translateX(0)" } },
+        "marquee-right": {
+          from: { transform: "translateX(-50%)" },
+          to: { transform: "translateX(0)" },
+        },
+      },
+      animation: {
+        marquee: "marquee 40s linear infinite",
+        "marquee-left": "marquee 30s linear infinite",
+        "marquee-right": "marquee-right 30s linear infinite",
+        "spin-slow": "spin-slow 12s linear infinite",
+        "badge-scroll": "badge-scroll 20s linear infinite",
+        "badge-scroll-rev": "badge-scroll 20s linear infinite reverse",
+        "st-left": "st-left 10s linear infinite",
+        "st-right": "st-right 10s linear infinite",
       },
     },
   },

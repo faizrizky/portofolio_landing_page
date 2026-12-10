@@ -1,20 +1,16 @@
 import type { Metadata } from "next";
-import { Manrope, Inter, JetBrains_Mono } from "next/font/google";
-import CursorSpotlight from "@/components/CursorSpotlight";
-import BackToTop from "@/components/BackToTop";
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import LightboxProvider from "@/components/LightboxProvider";
+import { getProfile } from "@/lib/api";
+import { localize } from "@/lib/i18n";
+import { getLang } from "@/lib/lang";
+import { I18nProvider } from "@/components/I18nProvider";
 import "./globals.css";
 
-const manrope = Manrope({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-manrope",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
 });
 
 const jbMono = JetBrains_Mono({
@@ -23,20 +19,23 @@ const jbMono = JetBrains_Mono({
   variable: "--font-jbmono",
 });
 
-export const metadata: Metadata = {
-  title: "Nama Kamu — Full-Stack Developer",
-  description: "Portofolio project freelance: web app, dashboard, dan API yang sudah dikerjakan.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [raw, lang] = await Promise.all([getProfile(), getLang()]);
+  const profile = raw && localize(raw, lang);
+  return {
+    title: profile ? `${profile.name} — ${profile.role}` : "Portfolio",
+    description: profile?.tagline ?? "Portfolio",
+  };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getLang();
   return (
-    <html lang="id" className={`${manrope.variable} ${inter.variable} ${jbMono.variable}`}>
+    <html lang={lang} className={`${jakarta.variable} ${jbMono.variable}`}>
       <body>
-        <CursorSpotlight />
-        <LightboxProvider>
-          {children}
-          <BackToTop />
-        </LightboxProvider>
+        <I18nProvider lang={lang}>
+          <LightboxProvider>{children}</LightboxProvider>
+        </I18nProvider>
       </body>
     </html>
   );

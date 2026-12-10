@@ -84,7 +84,7 @@ export default function LightboxProvider({
             >
               <button
                 onClick={close}
-                aria-label="Tutup"
+                aria-label="Close / Tutup"
                 className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white backdrop-blur-xl transition-colors hover:border-white/30 hover:bg-black/60"
               >
                 <svg
@@ -108,7 +108,7 @@ export default function LightboxProvider({
               />
 
               {state.alt && (
-                <p className="border-t border-white/10 bg-black/30 px-4 py-2.5 text-center font-mono text-xs text-bg">
+                <p className="border-t border-white/10 bg-black/30 px-4 py-2.5 text-center font-mono text-xs text-white">
                   {state.alt}
                 </p>
               )}

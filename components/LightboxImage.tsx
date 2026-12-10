@@ -14,7 +14,7 @@ export default function LightboxImage({
   if (!src) return null;
 
   return (
-    <figure className="glass my-8 overflow-hidden rounded-2xl">
+    <figure className="border border-white/10 bg-white/5 my-8 overflow-hidden rounded-2xl">
       <button
         type="button"
         onClick={() => open(src, alt)}

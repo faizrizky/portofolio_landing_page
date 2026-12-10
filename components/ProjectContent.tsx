@@ -23,9 +23,13 @@ export default function ProjectContent({ content }: { content: string }) {
               {children}
             </h3>
           ),
-          p: ({ children }) => (
-            <p className="mb-5 leading-relaxed text-ink/80">{children}</p>
-          ),
+          // images render as <figure>, which can't live inside <p>
+          p: ({ node, children }) =>
+            node?.children.some((c) => c.type === "element" && c.tagName === "img") ? (
+              <div className="mb-5">{children}</div>
+            ) : (
+              <p className="mb-5 leading-relaxed text-ink/80">{children}</p>
+            ),
           a: ({ href, children }) => (
             <a
               href={href}
@@ -46,7 +50,7 @@ export default function ProjectContent({ content }: { content: string }) {
             <strong className="font-semibold text-ink">{children}</strong>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="glass mb-5 rounded-2xl border-l-2 border-l-func px-5 py-4 text-ink/70">
+            <blockquote className="border border-white/10 bg-white/5 mb-5 rounded-2xl border-l-2 border-l-func px-5 py-4 text-ink/70">
               {children}
             </blockquote>
           ),
