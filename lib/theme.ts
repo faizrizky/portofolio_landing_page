@@ -1,9 +1,9 @@
 // Per-category "page theme color", like each case study on rhdigital has its own.
-export const categoryTheme: Record<string, { bg: string; pill: string }> = {
-  web: { bg: "#C7BEF8", pill: "bg-lav text-night" },
-  mobile: { bg: "#E79D8D", pill: "bg-peach text-night" },
-  api: { bg: "#40EB98", pill: "bg-accent text-night" },
-  tool: { bg: "#F9DC54", pill: "bg-sun text-night" },
+export const categoryTheme: Record<string, { bg: string }> = {
+  web: { bg: "#C7BEF8" },
+  mobile: { bg: "#E79D8D" },
+  api: { bg: "#40EB98" },
+  tool: { bg: "#F9DC54" },
 };
 
 export const themeFor = (category: string) => categoryTheme[category] ?? categoryTheme.web;
