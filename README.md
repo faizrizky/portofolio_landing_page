@@ -1,10 +1,10 @@
 # Landing Page (Portfolio)
 
-Repo ini **hanya landing page publik**. Tidak ada database, tidak ada login —
-semua konten (profile & project) di-fetch dari API repo `admin-panel` yang
+Repo ini **hanya landing page publik**. Tidak ada database dan tidak ada login: profil,
+project, services, dan testimoni diambil dari API repo `portofolio_AP` (CMS) yang
 di-deploy terpisah.
 
-Stack: Next.js 14 (App Router) + TypeScript + Tailwind CSS + Framer Motion
+Stack: Next.js 16 (App Router) + TypeScript + Tailwind CSS + Framer Motion
 
 ## Setup
 
@@ -13,35 +13,28 @@ npm install
 cp .env.example .env
 ```
 
-Isi `NEXT_PUBLIC_API_URL` di `.env` dengan URL tempat repo `admin-panel`
-di-deploy (misal `https://admin-portofolio-kamu.vercel.app`).
+Isi `NEXT_PUBLIC_API_URL` dengan URL CMS (lokal: `http://localhost:3100`).
 
-## Jalankan
+## Jalankan & tes
 
 ```bash
-npm run dev
+npm run dev -- -p 3101   # http://localhost:3101
+npm test                 # link aman, warna project, pemecahan daftar screenshot
 ```
 
-Kalau `admin-panel` juga jalan lokal di port 3000, jalankan landing page ini
-di port lain: `npm run dev -- -p 3001`.
-
-**Catatan:** halaman ini butuh `admin-panel` sudah jalan dan profile-nya
-sudah diisi (lewat `/admin` di repo satunya), kalau tidak akan muncul pesan
-"Gagal memuat konten".
+Halaman butuh CMS sudah jalan dan profilnya terisi; kalau tidak, muncul pesan "Gagal memuat konten".
 
 ## Cara kerja
 
-`lib/api.ts` fetch dari `NEXT_PUBLIC_API_URL/api/projects` dan
-`NEXT_PUBLIC_API_URL/api/profile` dengan `revalidate: 60` (ISR) — jadi kalau
-kamu update konten lewat admin panel, landing page ini otomatis refresh
-dalam ≤60 detik tanpa perlu redeploy.
+- `lib/api.ts` mengambil data dari CMS **di server** (bentuk `{ data }`, bentuknya dicek dulu)
+  dengan `revalidate: 60`: perubahan di CMS tampil maksimal 60 detik kemudian, tanpa redeploy.
+- Bahasa (ID/EN, default EN) disimpan di cookie `lang`; teks Inggris konten diambil dari kolom
+  terjemahan di CMS.
+- Gambar `next/image` hanya dari folder `public/` atau Vercel Blob CMS (lihat `next.config.mjs`).
+- CV untuk tombol "My Resume" ada di `public/cv/`; isi "CV URL" di CMS untuk menggantinya.
 
 ## Deploy ke Vercel
 
-1. Push repo ini ke GitHub (terpisah dari repo `admin-panel`)
-2. Import ke Vercel sebagai project baru
-3. Set env var `NEXT_PUBLIC_API_URL` = URL production `admin-panel`
-4. Deploy
-
-Pastikan juga di repo `admin-panel`, env var `LANDING_PAGE_URL` diisi dengan
-domain landing page ini (dipakai untuk CORS).
+1. Push ke GitHub; Vercel build otomatis. Commit harus dibuat dengan email akun pemilik
+   project Vercel (plan Hobby memblokir commit dari author lain).
+2. Set env var `NEXT_PUBLIC_API_URL` = URL produksi CMS.

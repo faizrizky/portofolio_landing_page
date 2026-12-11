@@ -35,6 +35,13 @@ export const splitList = (value: string) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
+// One URL per line (URLs may contain commas, so never split them on ",").
+export const splitLines = (value: string) =>
+  value
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
 export const initials = (name: string) =>
   name
     .split(/\s+/)

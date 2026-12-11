@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { projectColor, safeExternalUrl } from "../lib/theme.ts";
+import { projectColor, safeExternalUrl, splitLines } from "../lib/theme.ts";
 
 test("only http(s) links from the CMS reach an href", () => {
   assert.equal(safeExternalUrl("javascript:alert(1)"), null);
@@ -16,4 +16,8 @@ test("project hero uses its own colour, else the category colour, with readable 
   assert.deepEqual(projectColor({ category: "web", accentColor: "#1F2B47" }), { background: "#1F2B47", isDark: true });
   assert.equal(projectColor({ category: "tool", accentColor: "not-a-colour" }).background, "#F9DC54");
   assert.equal(projectColor({ category: "unknown" }).background, "#C7BEF8");
+});
+
+test("screenshots split by line only, so URLs with commas stay whole", () => {
+  assert.deepEqual(splitLines("/a.webp\n https://x.dev/img?w=1,2 \n\n"), ["/a.webp", "https://x.dev/img?w=1,2"]);
 });

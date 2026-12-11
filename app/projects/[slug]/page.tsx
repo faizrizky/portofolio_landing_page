@@ -3,7 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { getProfile, getProjectBySlug, getProjects, getResumeUrl } from "@/lib/api";
-import { projectAnchorId, projectColor, safeExternalUrl, splitList, waLink } from "@/lib/theme";
+import { projectAnchorId, projectColor, safeExternalUrl, splitLines, splitList, waLink } from "@/lib/theme";
 import Navbar from "@/components/Navbar";
 import ProjectContent from "@/components/ProjectContent";
 import LightboxThumbnail from "@/components/LightboxThumbnail";
@@ -38,7 +38,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   const heroColor = projectColor(project);
   const tags = splitList(project.techStack);
-  const screenshots = splitList(project.screenshots);
+  const screenshots = splitLines(project.screenshots);
   const upNext = projects.filter((p) => p.slug !== project.slug).slice(0, 2);
   const metrics = (project.metrics ?? "")
     .split("\n")

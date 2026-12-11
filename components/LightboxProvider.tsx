@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -40,23 +41,33 @@ export default function LightboxProvider({
   }, []);
 
   const close = useCallback(() => setState(null), []);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const isOpen = Boolean(state);
 
-  // Lock body scroll + close on Escape while the modal is open.
+  // While open: lock body scroll, close on Escape, keep keyboard focus inside the
+  // modal (its only control is the close button), and give focus back on close.
   useEffect(() => {
-    if (!state) return;
+    if (!isOpen) return;
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus({ preventScroll: true });
 
     function handleKey(e: KeyboardEvent) {
       if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        e.preventDefault();
+        closeButtonRef.current?.focus();
+      }
     }
     window.addEventListener("keydown", handleKey);
 
     return () => {
       document.body.style.overflow = originalOverflow;
       window.removeEventListener("keydown", handleKey);
+      previouslyFocused?.focus({ preventScroll: true });
     };
-  }, [state, close]);
+  }, [isOpen, close]);
 
   return (
     <LightboxContext.Provider value={{ open }}>
@@ -83,6 +94,8 @@ export default function LightboxProvider({
               className="glass-strong relative max-h-[85vh] max-w-5xl overflow-hidden rounded-2xl"
             >
               <button
+                ref={closeButtonRef}
+                type="button"
                 onClick={close}
                 aria-label="Close / Tutup"
                 className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white backdrop-blur-xl transition-colors hover:border-white/30 hover:bg-black/60"
